@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * EJERCICIOS 1 a 4: escribe aquí los endpoints de /api/books.
  * Usa el atributo 'store' para acceder a los datos (ver BookStore).
+ * No devuelvas nunca la entidad Book: recibe BookRequest y responde con BookResponse.
  */
 @RestController
 @RequestMapping("/api/books")

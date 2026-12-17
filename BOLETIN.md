@@ -13,7 +13,9 @@ Repaso teórico: `01-endpoints.md` (apuntes del curso)
    ```
 4. Un ejercicio está **completo cuando todos los tests de su clase pasan** (`Ejercicio1Test`, `Ejercicio2Test`...).
 
-No modifiques `BookStore`, `Book`, `BookDTO` ni nada de `src/test`.
+No modifiques `BookStore`, `Book`, `BookRequest`, `BookResponse` ni nada de `src/test`.
+
+**Las entidades del modelo nunca se exponen en la API.** El cliente envía un `BookRequest` y recibe un `BookResponse`; convertir `Book` a `BookResponse` es parte del ejercicio.
 
 > Al empezar, algunos tests de "404 si no existe" ya pasan sin hacer nada (Spring devuelve 404 para una ruta que no existe). No cuentan: el ejercicio solo está hecho cuando pasan **todos** los de su clase.
 
@@ -25,8 +27,8 @@ Una API de libros. `BookStore` guarda los libros en memoria y ofrece estos méto
 |---|---|
 | `findAll()` | `List<Book>` con todos |
 | `findById(long id)` | `Optional<Book>` |
-| `save(BookDTO dto)` | Crea un libro nuevo y lo devuelve (con id) |
-| `update(long id, BookDTO dto)` | `Optional<Book>`: vacío si el id no existe |
+| `save(BookRequest request)` | Crea un libro nuevo y lo devuelve (con id) |
+| `update(long id, BookRequest request)` | `Optional<Book>`: vacío si el id no existe |
 | `delete(long id)` | `true` si borró algo, `false` si no existía |
 
 Empieza con 4 libros (ids 1 a 4): *El Quijote* y *Novelas ejemplares* (Cervantes), *La Celestina* (Fernando de Rojas) y *Don Juan Tenorio* (Zorrilla).
@@ -39,10 +41,10 @@ En `BookController` crea:
 
 | Petición | Respuesta |
 |---|---|
-| `GET /api/books` | `200` y un array JSON con todos los libros |
-| `GET /api/books/{id}` | `200` y el libro; `404` si no existe |
+| `GET /api/books` | `200` y un array JSON de `BookResponse` con todos los libros |
+| `GET /api/books/{id}` | `200` y el `BookResponse` del libro; `404` si no existe |
 
-Pistas: `@GetMapping`, `@PathVariable`, `ResponseEntity`.
+Pistas: `@GetMapping`, `@PathVariable`, `ResponseStatusException`.
 
 ---
 
@@ -67,9 +69,9 @@ Pistas: `@RequestParam(required = false)`, `@RequestParam(defaultValue = "10")`,
 { "title": "Fortunata y Jacinta", "author": "Galdós", "year": 1887 }
 ```
 
-debe crear el libro y responder **`201 Created`** con el libro creado (incluido su `id`).
+debe crear el libro y responder **`201 Created`** con el `BookResponse` del libro creado (incluido su `id`).
 
-Pistas: `@PostMapping`, `@RequestBody BookDTO`, `ResponseEntity.status(HttpStatus.CREATED)`.
+Pistas: `@PostMapping`, `@RequestBody BookRequest`, `@ResponseStatus(HttpStatus.CREATED)`.
 
 ---
 
@@ -77,21 +79,9 @@ Pistas: `@PostMapping`, `@RequestBody BookDTO`, `ResponseEntity.status(HttpStatu
 
 | Petición | Respuesta |
 |---|---|
-| `PUT /api/books/{id}` con un `BookDTO` | `200` y el libro actualizado; `404` si no existe |
+| `PUT /api/books/{id}` con un `BookRequest` | `200` y el `BookResponse` actualizado; `404` si no existe |
 | `DELETE /api/books/{id}` | `204 No Content` (sin cuerpo); `404` si no existe |
 
-Pistas: `@PutMapping`, `@DeleteMapping`, `ResponseEntity.noContent().build()`.
+Pistas: `@PutMapping`, `@DeleteMapping`, `@ResponseStatus(HttpStatus.NO_CONTENT)`, `ResponseStatusException`.
 
 ---
-
-## Ejercicio 5: leer una cabecera con `@RequestHeader`
-
-En `GreetingController` crea `GET /api/greeting`. Debe leer la cabecera **`X-Reader`** y devolver:
-
-```json
-{ "message": "Hola, Ana" }
-```
-
-(si la cabecera vale `Ana`). Si falta la cabecera, la petición debe fallar con `400`, que es lo que hace Spring por defecto cuando una cabecera obligatoria no llega.
-
-Pistas: `@RequestHeader("X-Reader")`, `Map.of(...)`.

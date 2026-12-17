@@ -17,6 +17,14 @@ abstract class BaseWebTest {
     @Autowired
     private BookStore store;
 
+    /** Tipo de retorno (con genéricos) del método de BookController que lleva esa anotación. */
+    protected String tipoDevuelto(Class<? extends java.lang.annotation.Annotation> anotacion) {
+        return java.util.Arrays.stream(BookController.class.getDeclaredMethods())
+                .filter(m -> m.isAnnotationPresent(anotacion))
+                .map(m -> m.getGenericReturnType().getTypeName())
+                .collect(java.util.stream.Collectors.joining(" "));
+    }
+
     @BeforeEach
     void resetStore() {
         store.reset();

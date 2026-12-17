@@ -27,6 +27,15 @@ class Ejercicio3Test extends BaseWebTest {
     }
 
     @Test
+    @DisplayName("El POST devuelve BookResponse, nunca la entidad Book")
+    void noExponeLaEntidad() {
+        String tipo = tipoDevuelto(org.springframework.web.bind.annotation.PostMapping.class);
+        org.assertj.core.api.Assertions.assertThat(tipo)
+                .contains("BookResponse")
+                .doesNotContainPattern("\\bBook\\b");
+    }
+
+    @Test
     @DisplayName("Tras el POST el libro aparece en el listado")
     void apareceEnLaLista() throws Exception {
         mvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON).content(NUEVO));

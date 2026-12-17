@@ -30,6 +30,15 @@ class Ejercicio1Test extends BaseWebTest {
     }
 
     @Test
+    @DisplayName("Los GET devuelven BookResponse, nunca la entidad Book")
+    void noExponeLaEntidad() {
+        String tipos = tipoDevuelto(org.springframework.web.bind.annotation.GetMapping.class);
+        org.assertj.core.api.Assertions.assertThat(tipos)
+                .contains("BookResponse")
+                .doesNotContainPattern("\\bBook\\b");
+    }
+
+    @Test
     @DisplayName("GET /api/books/99 devuelve 404")
     void noExiste() throws Exception {
         mvc.perform(get("/api/books/99"))

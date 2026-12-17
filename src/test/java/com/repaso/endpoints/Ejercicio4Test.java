@@ -31,6 +31,15 @@ class Ejercicio4Test extends BaseWebTest {
     }
 
     @Test
+    @DisplayName("El PUT devuelve BookResponse, nunca la entidad Book")
+    void noExponeLaEntidad() {
+        String tipo = tipoDevuelto(org.springframework.web.bind.annotation.PutMapping.class);
+        org.assertj.core.api.Assertions.assertThat(tipo)
+                .contains("BookResponse")
+                .doesNotContainPattern("\\bBook\\b");
+    }
+
+    @Test
     @DisplayName("PUT sobre un id inexistente devuelve 404")
     void actualizaNoExistente() throws Exception {
         mvc.perform(put("/api/books/99").contentType(MediaType.APPLICATION_JSON).content(CAMBIOS))

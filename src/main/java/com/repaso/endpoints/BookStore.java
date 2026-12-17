@@ -37,16 +37,16 @@ public class BookStore {
         return books.stream().filter(b -> b.id() == id).findFirst();
     }
 
-    public synchronized Book save(BookDTO dto) {
-        Book book = new Book(nextId++, dto.title(), dto.author(), dto.year());
+    public synchronized Book save(BookRequest request) {
+        Book book = new Book(nextId++, request.title(), request.author(), request.year());
         books.add(book);
         return book;
     }
 
-    public synchronized Optional<Book> update(long id, BookDTO dto) {
+    public synchronized Optional<Book> update(long id, BookRequest request) {
         for (int i = 0; i < books.size(); i++) {
             if (books.get(i).id() == id) {
-                Book updated = new Book(id, dto.title(), dto.author(), dto.year());
+                Book updated = new Book(id, request.title(), request.author(), request.year());
                 books.set(i, updated);
                 return Optional.of(updated);
             }
